@@ -73,12 +73,21 @@ def fetch(url):
         sleep(1 + attempt)
     raise RuntimeError("download retry exhausted")
 
+def unique_object(pairs):
+    """Reject duplicate keys instead of silently trusting the last value."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key: " + key)
+        result[key] = value
+    return result
+
 def read_json(url):
     with fetch(url) as r:
         b = r.read(MAX_JSON + 1)
         if len(b) > MAX_JSON:
             raise ValueError("JSON too large")
-        return json.loads(b), r.geturl()
+        return json.loads(b, object_pairs_hook=unique_object), r.geturl()
 
 def absolute(base, value):
     if not isinstance(value, str) or not value.strip():
@@ -204,11 +213,15 @@ def ar_members(f):
         raise ValueError("not an ar-format IPK")
     end = f.seek(0, 2)
     f.seek(8)
+    seen = set()
     while f.tell() < end:
         hdr = f.read(60)
         if len(hdr) != 60 or hdr[58:] != b"\x60\n":
             raise ValueError("invalid ar header")
         name = hdr[:16].decode("ascii").strip().rstrip("/")
+        if name in seen:
+            raise ValueError("duplicate ar member: " + name)
+        seen.add(name)
         size = int(hdr[48:58])
         pos = f.tell()
         if size < 0 or pos + size > end:
@@ -218,29 +231,54 @@ def ar_members(f):
 
 def metadata(f, ident, ver):
     control = appinfo = None
+    archives = set()
+    total = 0
+    count = 0
     for name, pos, size in ar_members(f):
         if not name.startswith(("control.tar", "data.tar")):
             continue
+        kind = name.split(".", 1)[0]
+        if kind in archives:
+            raise ValueError("duplicate IPK archive: " + kind)
+        archives.add(kind)
         f.seek(pos)
         blob = f.read(size)
         with tarfile.open(fileobj=io.BytesIO(blob), mode="r|*") as t:
-            total = 0
-            for i, member in enumerate(t):
+            for member in t:
+                count += 1
                 total += max(0, member.size)
-                if i >= 20000 or total > 600 * 1024 * 1024:
+                if count > 20000 or total > 600 * 1024 * 1024:
                     raise ValueError("archive expansion limit")
-                if not member.isfile() or member.size > 1024 * 1024:
-                    continue
                 path = member.name.lstrip("./")
-                if name.startswith("control.tar") and path == "control":
-                    control = t.extractfile(member).read().decode("utf-8", "replace")
-                if name.startswith("data.tar") and path.endswith("/" + ident + "/appinfo.json"):
-                    appinfo = json.load(t.extractfile(member))
-                if name.startswith("data.tar") and path == "appinfo.json":
-                    appinfo = json.load(t.extractfile(member))
+                is_control = kind == "control" and path == "control"
+                is_appinfo = kind == "data" and (path == "appinfo.json" or path.endswith("/" + ident + "/appinfo.json"))
+                if not (is_control or is_appinfo):
+                    continue
+                if not member.isfile() or member.size > 1024 * 1024:
+                    raise ValueError("invalid internal metadata member")
+                if is_control:
+                    if control is not None:
+                        raise ValueError("duplicate internal control")
+                    control = t.extractfile(member).read().decode("utf-8")
+                if is_appinfo:
+                    if appinfo is not None:
+                        raise ValueError("duplicate internal appinfo.json")
+                    appinfo = json.load(t.extractfile(member), object_pairs_hook=unique_object)
     if not control or not isinstance(appinfo, dict):
         raise ValueError("internal control or appinfo.json not found")
-    fields = dict(line.split(": ", 1) for line in control.splitlines() if ": " in line and not line.startswith(" "))
+    fields = {}
+    seen_fields = set()
+    for line in control.splitlines():
+        if not line or line[0].isspace():
+            continue
+        key, sep, value = line.partition(":")
+        if not sep:
+            raise ValueError("invalid control field")
+        canonical = key.strip().lower()
+        if canonical in seen_fields:
+            raise ValueError("duplicate control field: " + key)
+        seen_fields.add(canonical)
+        fields[key] = value.strip()
     if fields.get("Package") != ident or appinfo.get("id") != ident:
         raise ValueError("internal package ID mismatch")
     if fields.get("Version") != ver or appinfo.get("version") != ver:
@@ -385,8 +423,8 @@ def conflicting_versions(group):
     return {ver: sorted(hashes) for ver, hashes in by_version.items() if len(hashes) > 1}
 
 def main():
-    base = json.loads((BASE / "apps.json").read_text())
-    sources = json.loads((BASE / "sources.json").read_text())
+    base = json.loads((BASE / "apps.json").read_text(), object_pairs_hook=unique_object)
+    sources = json.loads((BASE / "sources.json").read_text(), object_pairs_hook=unique_object)
     validate_baseline(base["packages"])
     old = {p["id"]: p for p in base["packages"]}
     hashes = {digest(p["manifest"]): p["id"] for p in old.values()}
