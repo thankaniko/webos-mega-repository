@@ -171,5 +171,29 @@ class PackageMetadataTests(unittest.TestCase):
             json.loads('{"manifest":{"version":"1","version":"2"}}', object_pairs_hook=unique_object)
 
 
+class UpstreamCoverageTests(unittest.TestCase):
+    def test_projects_and_unconfirmed_are_explicit(self):
+        from scripts.audit import upstream_coverage
+        src = "https://github.com/Owner/Project"
+        old = {"a": {"manifest": {"version": "1.0.0", "sourceUrl": src}},
+               "b": {"manifest": {"version": "1.0.0", "sourceUrl": src}},
+               "c": {"manifest": {"version": "1.0.0"}}}
+        lookup = unittest.mock.Mock(return_value={"status": "release_query_failed", "error": "403"})
+        out = upstream_coverage(old, {"a": [{"version": "1.1.0", "sourceUrl": src}],
+                                     "b": [{"version": "2.0.0", "sourceUrl": "https://github.com/other/project"}]}, lookup)
+        lookup.assert_called_once_with("owner/project")
+        self.assertEqual(out["catalog_ids"], 3)
+        self.assertEqual(out["manifest_confirmed"], 1)
+        self.assertEqual(out["rows"][0]["manifest_status"], "newer_observed")
+        self.assertEqual(out["rows"][1]["manifest_status"], "not_confirmed")
+        self.assertEqual(out["rows"][2]["release_status"], "no_declared_github_project")
+        self.assertEqual(out["release_projects_read"], 0)
+
+    def test_only_declared_github_origin(self):
+        from scripts.audit import github_project
+        self.assertIsNone(github_project("https://github.com.evil.invalid/a/b"))
+        self.assertIsNone(github_project("http://github.com/a/b"))
+        self.assertEqual(github_project("https://github.com/a/b/releases/download/v1/test.ipk"), "a/b")
+
 if __name__ == "__main__":
     unittest.main()

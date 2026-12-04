@@ -422,6 +422,64 @@ def conflicting_versions(group):
         by_version.setdefault(ver, set()).add(sha)
     return {ver: sorted(hashes) for ver, hashes in by_version.items() if len(hashes) > 1}
 
+def github_project(url):
+    """Return only a declared GitHub project identity, never an inferred publisher."""
+    u = urlsplit(url or "")
+    if u.scheme != "https" or u.netloc.lower() != "github.com":
+        return None
+    parts = u.path.strip("/").split("/")
+    if len(parts) < 2 or not all(re.fullmatch(r"[A-Za-z0-9_.-]+", x) and x not in (".", "..") for x in parts[:2]):
+        return None
+    return "/".join(parts[:2]).lower()
+
+
+def release_observations(project):
+    """Recent official-project releases are discovery evidence, not an IPK identity check."""
+    try:
+        data, _ = read_json("https://api.github.com/repos/" + project + "/releases?per_page=10")
+        if not isinstance(data, list):
+            raise ValueError("invalid releases response")
+        releases = []
+        for release in data:
+            if release.get("draft") or release.get("prerelease"):
+                continue
+            assets = [{"name": a.get("name"), "url": a.get("browser_download_url"),
+                       "digest": a.get("digest"), "size": a.get("size")}
+                      for a in release.get("assets", [])
+                      if str(a.get("name", "")).lower().endswith(".ipk")]
+            releases.append({"tag": release.get("tag_name"), "assets": assets})
+        return {"status": "recent_releases_read", "releases": releases}
+    except Exception as exc:
+        return {"status": "release_query_failed", "error": str(exc)}
+
+
+def upstream_coverage(old, observations, release_lookup=release_observations):
+    projects = {github_project(p["manifest"].get("sourceUrl")) for p in old.values()}
+    projects.discard(None)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        ordered = sorted(projects)
+        releases = dict(zip(ordered, pool.map(release_lookup, ordered)))
+    rows = []
+    for ident, p in sorted(old.items()):
+        m = p["manifest"]
+        matches = observations.get(ident, [])
+        trusted = [x for x in matches if m.get("sourceUrl") and
+                   (x.get("sourceUrl") or "").rstrip("/") == m["sourceUrl"].rstrip("/")]
+        versions = sorted({x["version"] for x in trusted}, key=version)
+        project = github_project(m.get("sourceUrl"))
+        rows.append({"id": ident, "published": m["version"], "source": m.get("sourceUrl"),
+                     "manifest_observations": matches, "matching_source_versions": versions,
+                     "manifest_status": ("newer_observed" if versions and version(versions[-1]) > version(m["version"])
+                         else "no_newer_observed" if versions else "not_confirmed"),
+                     "release_project": project,
+                     "release_status": releases[project]["status"] if project else "no_declared_github_project"})
+    return {"scope": "configured feeds and first 10 releases per declared GitHub project; not proof of latest or compatibility",
+            "catalog_ids": len(rows), "manifest_confirmed": sum(bool(r["matching_source_versions"]) for r in rows),
+            "release_projects": len(projects),
+            "release_projects_read": sum(r["status"] == "recent_releases_read" for r in releases.values()),
+            "rows": rows, "release_details": releases}
+
+
 def main():
     base = json.loads((BASE / "apps.json").read_text(), object_pairs_hook=unique_object)
     sources = json.loads((BASE / "sources.json").read_text(), object_pairs_hook=unique_object)
@@ -433,6 +491,7 @@ def main():
         if EXPERIMENTAL.search(unquote(p["manifest"]["ipkUrl"])) or p["id"] in BLOCK_IDS:
             report["existing_flags"].append({"id": p["id"], "title": p["title"], "reason": "existing experimental or restricted entry; retained pending review"})
     proposals = {}
+    observations = {}
     with ThreadPoolExecutor(max_workers=4) as pool:
         for found, errors in pool.map(scan_source, sources):
             report["feed_errors"].extend(errors)
@@ -440,6 +499,7 @@ def main():
                 m = p["manifest"]
                 ident = p["id"]
                 if ident in old:
+                    observations.setdefault(ident, []).append({"version": m["version"], "sourceUrl": m.get("sourceUrl"), "sha256": digest(m)})
                     previous = old[ident]["manifest"]
                     if version(m["version"]) == version(previous["version"]):
                         if digest(m) != digest(previous):
@@ -493,6 +553,9 @@ def main():
     merged = dict(old)
     merged.update({p["id"]: p for p in verified})
     OUT.mkdir(exist_ok=True)
+    coverage = upstream_coverage(old, observations)
+    write(OUT / "upstream-coverage.json", coverage)
+    print("Coverage:", coverage["catalog_ids"], "IDs | matching manifests:", coverage["manifest_confirmed"], "| GitHub projects read:", coverage["release_projects_read"], "/", coverage["release_projects"])
     # Discover new Xbox-specific releases without publishing an unreviewed login client.
     xbox = {"official": "https://www.xbox.com/pt-BR/xbox-on-tvs/",
             "upstream_warning": "https://github.com/redphx/better-xcloud-tv/issues/10",
