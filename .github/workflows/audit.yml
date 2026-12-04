@@ -4,15 +4,16 @@ on:
   schedule:
     - cron: '17 8 * * *'
   push:
-    branches: [main]
+    branches: [main, experimental]
     paths:
       - 'scripts/audit.py'
       - 'sources.json'
+      - 'apps.json'
       - '.github/workflows/audit.yml'
 permissions:
   contents: read
 concurrency:
-  group: webos-catalog-audit
+  group: webos-catalog-audit-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   audit:
