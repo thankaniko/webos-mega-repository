@@ -441,20 +441,49 @@ def release_observations(project):
             raise ValueError("invalid releases response")
         releases = []
         for release in data:
-            if release.get("draft") or release.get("prerelease"):
+            if release.get("draft"):
                 continue
             assets = [{"name": a.get("name"), "url": a.get("browser_download_url"),
                        "digest": a.get("digest"), "size": a.get("size")}
                       for a in release.get("assets", [])
                       if str(a.get("name", "")).lower().endswith(".ipk")]
-            releases.append({"tag": release.get("tag_name"), "assets": assets})
+            releases.append({"tag": release.get("tag_name"), "prerelease": bool(release.get("prerelease")), "assets": assets})
         return {"status": "recent_releases_read", "releases": releases}
     except Exception as exc:
         return {"status": "release_query_failed", "error": str(exc)}
 
 
+def release_identity(m):
+    """Keep declared publisher and distribution-only evidence separate."""
+    declared = github_project(m.get("sourceUrl"))
+    if declared:
+        return declared, "declared_source"
+    u = urlsplit(m.get("ipkUrl") or "")
+    if u.hostname == "github.com" and "/releases/download/" in u.path:
+        project = github_project(m.get("ipkUrl"))
+        if project:
+            return project, "published_asset_origin"
+    return None, "unconfirmed"
+
+
+def match_published_asset(m, release_result):
+    """Match the exact published digest; release metadata never authorizes a new IPK."""
+    expected = "sha256:" + digest(m)
+    for release in release_result.get("releases", []):
+        for asset in release.get("assets", []):
+            if (asset.get("digest") or "").lower() != expected:
+                continue
+            if asset.get("url") != m.get("ipkUrl"):
+                continue
+            if m.get("ipkSize") is not None and asset.get("size") != m["ipkSize"]:
+                continue
+            return {"tag": release.get("tag"), "prerelease": bool(release.get("prerelease")),
+                    "size": asset.get("size"), "sha256": expected[7:]}
+    return None
+
+
 def upstream_coverage(old, observations, release_lookup=release_observations):
-    projects = {github_project(p["manifest"].get("sourceUrl")) for p in old.values()}
+    projects = {release_identity(p["manifest"])[0] for p in old.values()}
     projects.discard(None)
     with ThreadPoolExecutor(max_workers=3) as pool:
         ordered = sorted(projects)
@@ -466,16 +495,18 @@ def upstream_coverage(old, observations, release_lookup=release_observations):
         trusted = [x for x in matches if m.get("sourceUrl") and
                    (x.get("sourceUrl") or "").rstrip("/") == m["sourceUrl"].rstrip("/")]
         versions = sorted({x["version"] for x in trusted}, key=version)
-        project = github_project(m.get("sourceUrl"))
+        project, origin_kind = release_identity(m)
+        asset_match = match_published_asset(m, releases[project]) if project and releases[project].get("releases") else None
         rows.append({"id": ident, "published": m["version"], "source": m.get("sourceUrl"),
                      "manifest_observations": matches, "matching_source_versions": versions,
                      "manifest_status": ("newer_observed" if versions and version(versions[-1]) > version(m["version"])
                          else "no_newer_observed" if versions else "not_confirmed"),
-                     "release_project": project,
+                     "release_project": project, "release_origin_kind": origin_kind,
+                     "published_asset_match": asset_match,
                      "release_status": releases[project]["status"] if project else "no_declared_github_project"})
     return {"scope": "configured feeds and first 10 releases per declared GitHub project; not proof of latest or compatibility",
             "catalog_ids": len(rows), "manifest_confirmed": sum(bool(r["matching_source_versions"]) for r in rows),
-            "release_projects": len(projects),
+            "release_projects": len(projects), "published_assets_matched": sum(r["published_asset_match"] is not None for r in rows),
             "release_projects_read": sum(r["status"] == "recent_releases_read" for r in releases.values()),
             "rows": rows, "release_details": releases}
 
@@ -555,7 +586,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     coverage = upstream_coverage(old, observations)
     write(OUT / "upstream-coverage.json", coverage)
-    print("Coverage:", coverage["catalog_ids"], "IDs | matching manifests:", coverage["manifest_confirmed"], "| GitHub projects read:", coverage["release_projects_read"], "/", coverage["release_projects"])
+    print("Coverage:", coverage["catalog_ids"], "IDs | matching manifests:", coverage["manifest_confirmed"], "| GitHub projects read:", coverage["release_projects_read"], "/", coverage["release_projects"], "| exact published asset matches:", coverage["published_assets_matched"])
     # Discover new Xbox-specific releases without publishing an unreviewed login client.
     xbox = {"official": "https://www.xbox.com/pt-BR/xbox-on-tvs/",
             "upstream_warning": "https://github.com/redphx/better-xcloud-tv/issues/10",

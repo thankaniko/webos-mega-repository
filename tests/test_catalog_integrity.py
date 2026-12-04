@@ -195,5 +195,23 @@ class UpstreamCoverageTests(unittest.TestCase):
         self.assertIsNone(github_project("http://github.com/a/b"))
         self.assertEqual(github_project("https://github.com/a/b/releases/download/v1/test.ipk"), "a/b")
 
+class ReleaseAssetEvidenceTests(unittest.TestCase):
+    def test_distribution_only_is_not_declared_publisher(self):
+        from scripts.audit import release_identity
+        m = {"ipkUrl": "https://github.com/a/b/releases/download/v1/test.ipk"}
+        self.assertEqual(release_identity(m), ("a/b", "published_asset_origin"))
+        m["sourceUrl"] = "https://github.com/c/d"
+        self.assertEqual(release_identity(m), ("c/d", "declared_source"))
+
+    def test_exact_digest_url_size_and_prerelease(self):
+        from scripts.audit import match_published_asset
+        m = {"ipkHash": {"sha256": "a"*64}, "ipkUrl": "https://github.com/a/b/releases/download/v1/test.ipk", "ipkSize": 123}
+        asset = {"digest": "sha256:"+"a"*64, "url": m["ipkUrl"], "size": 123}
+        def result(a):
+            return {"releases": [{"tag": "v1-beta", "prerelease": True, "assets": [a]}]}
+        self.assertTrue(match_published_asset(m, result(asset))["prerelease"])
+        for change in ({"size": 124}, {"url": "https://github.com/c/d/test.ipk"}, {"digest": "sha256:"+"b"*64}):
+            self.assertIsNone(match_published_asset(m, result({**asset, **change})))
+
 if __name__ == "__main__":
     unittest.main()
