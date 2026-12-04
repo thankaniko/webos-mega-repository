@@ -1,0 +1,48 @@
+name: Safe catalog synchronization
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * *'
+  pull_request:
+    paths:
+      - 'scripts/promote_updates.py'
+      - 'scripts/test_promote_updates.py'
+      - '.github/workflows/sync.yml'
+permissions:
+  contents: read
+concurrency:
+  group: safe-catalog-sync
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts -p 'test_promote_updates.py'
+  sync:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -u scripts/audit.py
+      - run: python3 scripts/promote_updates.py
+      - name: Publish validated changes
+        run: |
+          git diff --quiet -- apps.json && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- apps.json
+          git commit -m 'Sync verified upstream app updates'
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: sync-evidence
+          path: audit-output/
+          retention-days: 7
