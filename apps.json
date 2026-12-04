@@ -104,14 +104,14 @@
       "manifest": {
         "id": "com.biliwebos.app",
         "title": "BiliTV",
-        "version": "2.6.1",
+        "version": "2.7.0",
         "type": "web",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/asdf17128/bili-webos/releases/download/v2.6.1/com.biliwebos.app_2.6.1_all.ipk",
+        "ipkUrl": "https://github.com/asdf17128/bili-webos/releases/download/v2.7.0/com.biliwebos.app_2.7.0_all.ipk",
         "ipkHash": {
-          "sha256": "c1064ef7e3a77307d6a7408713ac31e6bbc9b431bf4dd06cd3cb08589a6fca76"
+          "sha256": "5ff2539fc657d3aa9ac08ff35003b7c221cf2f292c7023e3c9cae5918236d129"
         },
-        "ipkSize": 749874,
+        "ipkSize": 753288,
         "iconUri": "https://raw.githubusercontent.com/asdf17128/bili-webos/main/app/webos-meta/largeIcon.png",
         "sourceUrl": "https://github.com/asdf17128/bili-webos",
         "appDescription": "Bilibili client for webOS TV"
@@ -174,18 +174,18 @@
       "title": "Chromium Browser",
       "manifest": {
         "id": "io.github.sarahahzub.chromium",
-        "version": "1.1.5",
+        "version": "1.1.23",
         "type": "native",
         "title": "Chromium Browser",
         "appDescription": "Native Chromium with the full Chrome UI, GPU rendering and hardware video decoding",
         "iconUri": "https://raw.githubusercontent.com/sarahahzub/WebOS-Chromium/main/assets/icon.png",
         "sourceUrl": "https://github.com/sarahahzub/WebOS-Chromium",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/sarahahzub/WebOS-Chromium/releases/download/v1.1.5/io.github.sarahahzub.chromium_1.1.5_arm.ipk",
+        "ipkUrl": "https://github.com/sarahahzub/WebOS-Chromium/releases/download/v1.1.23/io.github.sarahahzub.chromium_1.1.23_arm.ipk",
         "ipkHash": {
-          "sha256": "c0fa15e8068d0367bd86c69999e71605e105689d555cb422138c60d4d83fd2c5"
+          "sha256": "4abbc8f32447e30b201153019ba916fdb64d953b3eadcc67a9ce58f600080583"
         },
-        "ipkSize": 110448972
+        "ipkSize": 110466868
       },
       "iconUri": "https://repo.webosbrew.org/apps/icons/io.github.sarahahzub.chromium.png",
       "pool": "main",
@@ -317,18 +317,18 @@
       "title": "Free My TV",
       "manifest": {
         "id": "io.freemytv",
-        "version": "1.5.0",
+        "version": "2.0.0",
         "type": "web",
         "title": "Free My TV",
         "appDescription": "A fast, ad-free home screen: your apps on a glass shelf, the weather and prices, day and night.",
         "iconUri": "https://freemytv.io/assets/icon-512.png",
         "sourceUrl": "https://github.com/simbasjungles/free-my-tv",
         "rootRequired": false,
-        "ipkUrl": "https://freemytv.io/webos/FreeMyTV-webos-1.5.0.ipk",
+        "ipkUrl": "https://freemytv.io/webos/FreeMyTV-webos-2.0.0.ipk",
         "ipkHash": {
-          "sha256": "79fe34bbb87b716c4176ef9e2180fa0c9f8fbaf3e73a17412aebfd7e861952dd"
+          "sha256": "cee82577279b0372ceb30ca90b4e374230cc5c80022f8577b9937d57886142c1"
         },
-        "ipkSize": 1475596
+        "ipkSize": 1516504
       },
       "iconUri": "https://freemytv.io/assets/icon-512.png",
       "pool": "main",
@@ -434,14 +434,14 @@
       "manifest": {
         "id": "com.qoder.iptv",
         "title": "IPTV 直播",
-        "version": "1.1.56",
+        "version": "1.1.62",
         "type": "web",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/HCLGitHub/qoder-iptv/releases/download/v1.1.56/com.qoder.iptv_1.1.56_all.ipk",
+        "ipkUrl": "https://github.com/HCLGitHub/qoder-iptv/releases/download/v1.1.62/com.qoder.iptv_1.1.62_all.ipk",
         "ipkHash": {
-          "sha256": "3744e9d66a6c0e1fec77b3dbf72d01997f78b41967fed998fc097505188a5e8f"
+          "sha256": "9e128eedb92c9b4688e568ad9f7c5555e9cfa879334452d7941dec5c83cdb28a"
         },
-        "ipkSize": 301780,
+        "ipkSize": 306598,
         "iconUri": "https://raw.githubusercontent.com/HCLGitHub/qoder-iptv/main/docs/largeIcon.png",
         "sourceUrl": "https://github.com/HCLGitHub/qoder-iptv",
         "appDescription": "Open-source M3U media player (MIT). No channels, programmes, playlists or EPG data are included."
@@ -481,14 +481,14 @@
       "manifest": {
         "id": "com.barisahmet.kicktv",
         "title": "Kick TV",
-        "version": "1.6.2",
+        "version": "1.6.3",
         "type": "web",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/barisahmet/kick-tv-webos/releases/download/v1.6.2/com.barisahmet.kicktv_1.6.2_all.ipk",
+        "ipkUrl": "https://github.com/barisahmet/kick-tv-webos/releases/download/v1.6.3/com.barisahmet.kicktv_1.6.3_all.ipk",
         "ipkHash": {
-          "sha256": "30563c9582f3cec3d9e24946b9cbb2894dc0bdda73ffd24f547acadb191a2a4e"
+          "sha256": "e481c6f1ba60282d838b6a2d9057c06d3d6addc8fcf9be1f023c827de1d03386"
         },
-        "ipkSize": 324010,
+        "ipkSize": 328706,
         "iconUri": "https://raw.githubusercontent.com/barisahmet/kick-tv-webos/main/app/largeIcon.png",
         "sourceUrl": "https://github.com/barisahmet/kick-tv-webos",
         "appDescription": "Watch Kick livestreams on your LG webOS TV. Unofficial."
@@ -666,18 +666,18 @@
       "manifest": {
         "id": "com.sostk.nativejelly",
         "title": "Native Jelly",
-        "version": "0.11.0",
+        "version": "0.12.0",
         "type": "native",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/sostk/native-jelly/releases/download/v0.11.0/com.sostk.nativejelly_0.11.0_arm.ipk",
+        "ipkUrl": "https://github.com/sostk/native-jelly/releases/download/v0.12.0/com.sostk.nativejelly_0.12.0_arm.ipk",
         "ipkHash": {
-          "sha256": "f0bdeac4291680625b52baf3a977062838a30b91cd4aee6db71a823f792117c2"
+          "sha256": "40bba970b0e8b84377a8b9053b286bca77a494b33d1d494309a138e64ac07d22"
         },
-        "ipkSize": 21624502,
+        "ipkSize": 21637400,
         "iconUri": "https://raw.githubusercontent.com/sostk/native-jelly/main/pkg/icon160.png",
         "sourceUrl": "https://github.com/sostk/native-jelly",
         "appDescription": "Unofficial native Jellyfin client - not affiliated with Jellyfin",
-        "installedSize": 42879
+        "installedSize": 42891
       },
       "iconUri": "https://raw.githubusercontent.com/sostk/native-jelly/main/pkg/icon160.png",
       "pool": "main",
@@ -710,18 +710,18 @@
       "title": "Nuvio TV",
       "manifest": {
         "id": "space.nuvio.webos",
-        "version": "1.5.0",
+        "version": "1.5.4",
         "type": "web",
         "title": "Nuvio TV",
         "appDescription": "Locally packaged LG webOS build for Nuvio TV.",
         "iconUri": "https://raw.githubusercontent.com/NuvioMedia/NuvioTVWebOS/main/icon.png",
         "sourceUrl": "https://github.com/NuvioMedia/NuvioWeb",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.5.0/NuvioTV-webOS-1.5.0.ipk",
+        "ipkUrl": "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.5.4/NuvioTV-webOS-1.5.4.ipk",
         "ipkHash": {
-          "sha256": "df83b8bd05c8e4dba30d9257657444b130ac78a25570119b2ec09492735e852f"
+          "sha256": "63bb08168ffcb01217b552dfbaa4055492807b5e1f811dbb6113678f4ae9ca7f"
         },
-        "ipkSize": 8554882
+        "ipkSize": 8575640
       },
       "iconUri": "https://raw.githubusercontent.com/NuvioMedia/NuvioTVWebOS/main/icon.png",
       "pool": "main",
@@ -754,17 +754,18 @@
       "manifest": {
         "id": "com.ocenfin.app",
         "title": "OcenFin",
-        "version": "2026.11.22",
+        "version": "2026.11.29",
         "type": "web",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/seluce/OcenFin/releases/download/2026.11.22/com.ocenfin.app_2026.11.22_all.ipk",
+        "ipkUrl": "https://github.com/seluce/OcenFin/releases/download/2026.11.29/com.ocenfin.app_2026.11.29_all.ipk",
         "ipkHash": {
-          "sha256": "c3571517da7b660796adb5f737a97756d4b56ae207ff16a3c757ce5000cfe1a0"
+          "sha256": "9078bd6a22ee15a083852134ee253947d7f504ce81c87ea9ba4e74f5dbb41ffd"
         },
-        "ipkSize": 2775382,
+        "ipkSize": 2807396,
         "iconUri": "https://raw.githubusercontent.com/seluce/OcenFin/main/public/icon.png",
         "sourceUrl": "https://github.com/seluce/OcenFin",
-        "appDescription": "Jellyfin client for webOS"
+        "appDescription": "Jellyfin client for webOS",
+        "installedSize": 5722208
       },
       "iconUri": "https://raw.githubusercontent.com/seluce/OcenFin/main/public/icon.png",
       "pool": "main",
@@ -972,14 +973,14 @@
         "appDescription": "VLC's playback engine as a native webOS app",
         "id": "com.sostk.vplayer",
         "title": "Pylon",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "type": "native",
         "sourceUrl": "https://github.com/Native-Webos/vplayer",
-        "ipkUrl": "https://github.com/Native-Webos/vplayer/releases/download/v0.1.0/Pylon-0.1.0-webos-arm.ipk",
+        "ipkUrl": "https://github.com/Native-Webos/vplayer/releases/download/v0.2.0/Pylon-0.2.0-webos-arm.ipk",
         "ipkHash": {
-          "sha256": "855dd7efaebca50ccb323edacbf0c1e0ffd937bdba51fe00e878853cbbe243a1"
+          "sha256": "25533badb0c2adefb1cc0b206e2a37aeee30fb9bf5276644679dce6c11c6b42c"
         },
-        "ipkSize": 40633328,
+        "ipkSize": 41225444,
         "rootRequired": false
       },
       "id": "com.sostk.vplayer",
@@ -1326,17 +1327,18 @@
       "title": "Stremio Origin",
       "manifest": {
         "id": "tv.stremioorigin.app",
-        "version": "1.1.1",
+        "version": "1.2.1",
         "type": "native",
         "title": "Stremio Origin",
         "appDescription": "A native app for Stremio addons, written in C. You bring the account and addons; it ships empty. 28 languages. Unofficial.",
         "iconUri": "https://stremio-origin.github.io/webos/icon.png",
         "sourceUrl": "https://github.com/stremio-origin/webos",
         "rootRequired": false,
-        "ipkUrl": "https://stremio-origin.github.io/webos/tv.stremioorigin.app_1.1.1_arm.ipk",
+        "ipkUrl": "https://stremio-origin.github.io/webos/tv.stremioorigin.app_1.2.1_arm.ipk",
         "ipkHash": {
-          "sha256": "9b5a0b165861af4572fc143f90c21881abb0bdd8385d5ee458f89f784fddb688"
-        }
+          "sha256": "c67fd17c3e72a0a11a8f5c65a706a32520ebd50a0d0a4027ef3e69ffb0e971f4"
+        },
+        "ipkSize": 9867452
       },
       "iconUri": "https://repo.webosbrew.org/apps/icons/tv.stremioorigin.app.png",
       "pool": "main",
@@ -1412,17 +1414,17 @@
       "title": "Tonalo",
       "manifest": {
         "id": "tonalo",
-        "version": "1.11.6",
+        "version": "1.11.7",
         "type": "web",
         "title": "Tonalo",
         "appDescription": "Unofficial Navidrome/Subsonic client for LG webOS TVs",
         "iconUri": "https://raw.githubusercontent.com/Wzkiie/tonalo/main/assets/icon-512.png",
         "sourceUrl": "https://github.com/Wzkiie/tonalo",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/Wzkiie/tonalo/releases/download/v1.11.6/tonalo_1.11.6_all.ipk",
-        "ipkSize": 181806,
+        "ipkUrl": "https://github.com/Wzkiie/tonalo/releases/download/v1.11.7/tonalo_1.11.7_all.ipk",
+        "ipkSize": 183740,
         "ipkHash": {
-          "sha256": "454c5f8272fd3a0c32b26a07e6212a12fb9f4792d40f4e91c9f9605e21918978"
+          "sha256": "2344a1a2cac71d1d626d3143e395d4538a7adcd968a27f25caed0929ca6c2ef5"
         }
       },
       "iconUri": "https://raw.githubusercontent.com/Wzkiie/tonalo/main/assets/icon-512.png",
@@ -1618,14 +1620,14 @@
       "manifest": {
         "id": "com.lennylxx.iptv",
         "title": "webOS IPTV Player",
-        "version": "1.18.0",
+        "version": "1.19.0",
         "type": "web",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/lennylxx/webos-iptv-player/releases/download/v1.18.0/com.lennylxx.iptv_1.18.0_all.ipk",
+        "ipkUrl": "https://github.com/lennylxx/webos-iptv-player/releases/download/v1.19.0/com.lennylxx.iptv_1.19.0_all.ipk",
         "ipkHash": {
-          "sha256": "d8e54e89cc93df6d82f7dbcb4f10b901d3b9143a1f14b5970ceb34753729532b"
+          "sha256": "1233b7a53d29757fce3323138eee5cea9048f2d7ec1178ea099e796fe4238a5b"
         },
-        "ipkSize": 827838,
+        "ipkSize": 1036554,
         "iconUri": "https://raw.githubusercontent.com/lennylxx/webos-iptv-player/main/assets/icon130.png",
         "sourceUrl": "https://github.com/lennylxx/webos-iptv-player",
         "appDescription": "IPTV player with M3U, Xtream, XMLTV, and catch-up."
@@ -1791,18 +1793,18 @@
       "title": "YouTube Foxtended",
       "manifest": {
         "id": "youtube.leanback.v4",
-        "version": "0.11.0",
+        "version": "0.11.1",
         "type": "web",
         "title": "YouTube Foxtended",
         "appDescription": "Ad-free YouTube for webOS 3 and newer, with SponsorBlock, Return YouTube Dislike and DeArrow.",
         "iconUri": "https://raw.githubusercontent.com/foxi69/youtube-webos/main/assets/icon.png",
         "sourceUrl": "https://github.com/foxi69/youtube-webos",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/foxi69/youtube-webos/releases/download/v0.11.0/youtube.leanback.v4_0.11.0_all.ipk",
+        "ipkUrl": "https://github.com/foxi69/youtube-webos/releases/download/v0.11.1/youtube.leanback.v4_0.11.1_all.ipk",
         "ipkHash": {
-          "sha256": "5974b5d544afa7cff0511bb9df1956beb52e86ab6ca85659631b3c918f5a5085"
+          "sha256": "2f4f3554be9e037a502d64866d6be73271cf45ab88d030ef04bd7503d19689ba"
         },
-        "ipkSize": 213964
+        "ipkSize": 216868
       },
       "iconUri": "https://raw.githubusercontent.com/foxi69/youtube-webos/main/assets/icon.png",
       "shortDescription": "Ad-free YouTube for webOS 3 and newer, with SponsorBlock, Return YouTube Dislike and DeArrow."
@@ -1812,18 +1814,18 @@
       "title": "ytnative",
       "manifest": {
         "appDescription": "SmartTube ported to LG webOS: a native (Rust) YouTube client for the TV, without ads",
-        "iconUri": "https://raw.githubusercontent.com/danzig666/ytnative/v0.2.76/crates/app/pkg/icon.png",
+        "iconUri": "https://raw.githubusercontent.com/danzig666/ytnative/v0.2.81/crates/app/pkg/icon.png",
         "id": "io.github.danzig666.ytnative",
         "ipkHash": {
-          "sha256": "625a50ec5b83d6b9f9dcd5c20b057c038a6fd07a35bfe120e0f4ebd83d4a8a87"
+          "sha256": "918824325e7d1a67e19e1fbe659e0ecd61b5834ea23b8392012108e70c82f6be"
         },
-        "ipkSize": 15274232,
-        "ipkUrl": "https://github.com/danzig666/ytnative/releases/download/v0.2.76/io.github.danzig666.ytnative_0.2.76_arm.ipk",
+        "ipkSize": 15387762,
+        "ipkUrl": "https://github.com/danzig666/ytnative/releases/download/v0.2.81/io.github.danzig666.ytnative_0.2.81_arm.ipk",
         "rootRequired": false,
         "sourceUrl": "https://github.com/danzig666/ytnative",
         "title": "ytnative",
         "type": "native",
-        "version": "0.2.76"
+        "version": "0.2.81"
       },
       "iconUri": "https://raw.githubusercontent.com/danzig666/ytnative/v0.2.76/crates/app/pkg/icon.png",
       "pool": "main",
