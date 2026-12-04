@@ -1,5 +1,9 @@
 """Offline regression tests for catalog identity and conflict quarantine."""
 import unittest
+import io
+import json
+import tarfile
+from scripts.audit import metadata, unique_object
 from unittest.mock import patch
 from scripts.audit import conflicting_versions, validate_baseline, scan_source, candidate
 
@@ -94,6 +98,78 @@ class FeedIsolation(unittest.TestCase):
             rows, errors = scan_source(self.URL)
         self.assertEqual(rows, [])
         self.assertIn("paging", errors[-1]["reason"])
+
+
+class PackageMetadataTests(unittest.TestCase):
+    ID = "org.example.app"
+    VER = "1.0.0"
+    CONTROL = "Package: org.example.app\nVersion: 1.0.0\nArchitecture: all\n"
+    APPINFO = '{"id":"org.example.app","version":"1.0.0"}'
+
+    @staticmethod
+    def tgz(rows):
+        b = io.BytesIO()
+        with tarfile.open(fileobj=b, mode="w:gz") as t:
+            for name, value in rows:
+                raw = value.encode()
+                info = tarfile.TarInfo(name)
+                info.size = len(raw)
+                t.addfile(info, io.BytesIO(raw))
+        return b.getvalue()
+
+    @staticmethod
+    def ar(rows):
+        b = io.BytesIO(b"!<arch>\n")
+        b.seek(0, 2)
+        for name, raw in rows:
+            b.write(f"{name+'/':<16}{0:<12}{0:<6}{0:<6}{'100644':<8}{len(raw):<10}\x60\n".encode())
+            b.write(raw)
+            if len(raw) % 2:
+                b.write(b"\n")
+        b.seek(0)
+        return b
+
+    def package(self, controls=None, infos=None, extra=()):
+        controls = controls if controls is not None else [("./control", self.CONTROL)]
+        infos = infos if infos is not None else [("./appinfo.json", self.APPINFO)]
+        return self.ar([("debian-binary", b"2.0\n"), ("control.tar.gz", self.tgz(controls)),
+                        ("data.tar.gz", self.tgz(infos)), *extra])
+
+    def check(self, package):
+        return metadata(package, self.ID, self.VER)
+
+    def test_unambiguous_metadata(self):
+        self.assertEqual(self.check(self.package()), "all")
+
+    def test_duplicate_ar_member(self):
+        with self.assertRaisesRegex(ValueError, "duplicate ar member"):
+            self.check(self.package(extra=[("data.tar.gz", self.tgz([("appinfo.json", self.APPINFO)]))]))
+
+    def test_duplicate_archive_kind(self):
+        with self.assertRaisesRegex(ValueError, "duplicate IPK archive"):
+            self.check(self.package(extra=[("data.tar", self.tgz([("appinfo.json", self.APPINFO)]))]))
+
+    def test_duplicate_control_member(self):
+        with self.assertRaisesRegex(ValueError, "duplicate internal control"):
+            self.check(self.package(controls=[("control", self.CONTROL), ("./control", self.CONTROL)]))
+
+    def test_duplicate_appinfo_member(self):
+        with self.assertRaisesRegex(ValueError, "duplicate internal appinfo"):
+            self.check(self.package(infos=[("appinfo.json", self.APPINFO),
+                ("usr/palm/applications/org.example.app/appinfo.json", self.APPINFO)]))
+
+    def test_duplicate_control_field(self):
+        with self.assertRaisesRegex(ValueError, "duplicate control field"):
+            self.check(self.package(controls=[("control", self.CONTROL + "package: org.example.app\n")]))
+
+    def test_duplicate_appinfo_key(self):
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            self.check(self.package(infos=[("appinfo.json", '{"id":"other","id":"org.example.app","version":"1.0.0"}')]))
+
+    def test_duplicate_nested_manifest_key(self):
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            json.loads('{"manifest":{"version":"1","version":"2"}}', object_pairs_hook=unique_object)
+
 
 if __name__ == "__main__":
     unittest.main()
