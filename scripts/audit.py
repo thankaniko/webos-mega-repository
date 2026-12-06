@@ -44,6 +44,45 @@ class Redirect(urllib.request.HTTPRedirectHandler):
 
 OPENER = urllib.request.build_opener(Redirect())
 
+def retry_delay(error, attempt, now=None):
+    """Return bounded retry delay, or None when retry would violate server guidance."""
+    from datetime import timezone
+    from email.utils import parsedate_to_datetime
+    from math import ceil, isfinite
+    from time import time
+    now = time() if now is None else now
+    headers = error.headers or {}
+    retry_after = headers.get("Retry-After")
+    reset = headers.get("X-RateLimit-Reset")
+    limited = error.code == 429 or (error.code == 403 and
+              (headers.get("X-RateLimit-Remaining") == "0" or retry_after is not None))
+    if error.code == 403 and not limited:
+        return None
+    if error.code not in (403, 408, 429, 500, 502, 503, 504, 618):
+        return None
+    delay = 1 + attempt
+    try:
+        if retry_after is not None:
+            try:
+                seconds = float(retry_after)
+            except ValueError:
+                date = parsedate_to_datetime(retry_after)
+                if date.tzinfo is None:
+                    date = date.replace(tzinfo=timezone.utc)
+                seconds = date.timestamp() - now
+            if not isfinite(seconds):
+                return None
+            delay = max(delay, ceil(seconds))
+        if limited and reset is not None and headers.get("X-RateLimit-Remaining") == "0":
+            seconds = float(reset) - now
+            if not isfinite(seconds):
+                return None
+            delay = max(delay, ceil(seconds))
+    except (ValueError, TypeError, OverflowError):
+        return None
+    # Do not retry early when the requested wait exceeds our budget.
+    return delay if delay <= 15 else None
+
 def fetch(url):
     # Retry from the ORIGINAL release URL, never from an expired signed redirect.
     from urllib.error import HTTPError, URLError
@@ -64,9 +103,12 @@ def fetch(url):
                 "Cache-Control": "no-cache", "Pragma": "no-cache"
             }), timeout=25)
         except HTTPError as e:
-            if attempt == 2 or e.code not in (403, 408, 429, 500, 502, 503, 504, 618):
+            delay = retry_delay(e, attempt)
+            if attempt == 2 or delay is None:
                 raise
             e.close()
+            sleep(delay)
+            continue
         except (URLError, TimeoutError):
             if attempt == 2:
                 raise

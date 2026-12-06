@@ -213,5 +213,31 @@ class ReleaseAssetEvidenceTests(unittest.TestCase):
         for change in ({"size": 124}, {"url": "https://github.com/c/d/test.ipk"}, {"digest": "sha256:"+"b"*64}):
             self.assertIsNone(match_published_asset(m, result({**asset, **change})))
 
+
+class RetryPolicy(unittest.TestCase):
+    def error(self, status, headers):
+        from urllib.error import HTTPError
+        return HTTPError("https://api.github.com/test", status, "test", headers, None)
+
+    def test_retry_after_seconds_and_date(self):
+        from scripts.audit import retry_delay
+        self.assertEqual(retry_delay(self.error(429, {"Retry-After": "7"}), 0, now=0), 7)
+        self.assertEqual(retry_delay(self.error(503, {"Retry-After": "Thu, 01 Jan 1970 00:00:10 GMT"}), 0, now=0), 10)
+
+    def test_long_wait_is_not_shortened(self):
+        from scripts.audit import retry_delay
+        self.assertIsNone(retry_delay(self.error(429, {"Retry-After": "120"}), 0, now=0))
+        self.assertIsNone(retry_delay(self.error(403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "120"}), 0, now=0))
+
+    def test_non_transient_forbidden(self):
+        from scripts.audit import retry_delay
+        self.assertIsNone(retry_delay(self.error(403, {}), 0, now=0))
+        self.assertEqual(retry_delay(self.error(403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "9"}), 0, now=0), 9)
+
+    def test_invalid_guidance_fails_closed(self):
+        from scripts.audit import retry_delay
+        self.assertIsNone(retry_delay(self.error(429, {"Retry-After": "NaN"}), 0, now=0))
+        self.assertIsNone(retry_delay(self.error(429, {"Retry-After": "invalid"}), 0, now=0))
+
 if __name__ == "__main__":
     unittest.main()
