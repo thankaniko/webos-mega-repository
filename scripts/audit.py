@@ -13,6 +13,11 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
 from concurrent.futures import ThreadPoolExecutor
 
+if __package__:
+    from .release_cache import ReleaseCache, ReleaseQuotaDeferred, rate_limited
+else:
+    from release_cache import ReleaseCache, ReleaseQuotaDeferred, rate_limited
+
 BASE = Path(__file__).resolve().parents[1]
 OUT = BASE / "audit-output"
 MAX_JSON = 4 * 1024 * 1024
@@ -83,7 +88,7 @@ def retry_delay(error, attempt, now=None):
     # Do not retry early when the requested wait exceeds our budget.
     return delay if delay <= 15 else None
 
-def fetch(url):
+def fetch(url, headers=None):
     # Retry from the ORIGINAL release URL, never from an expired signed redirect.
     from urllib.error import HTTPError, URLError
     from urllib.parse import urlunsplit
@@ -98,10 +103,14 @@ def fetch(url):
             query = "&".join(filter(None, (u.query, "_audit=" + uuid4().hex)))
             target = urlunsplit((u.scheme, u.netloc, u.path, query, ""))
         try:
-            return OPENER.open(urllib.request.Request(safe(target), headers={
+            request = urllib.request.Request(safe(target), headers={
                 "User-Agent": "webOS-Mega-Repository-audit/3.1", "Accept": "*/*",
                 "Cache-Control": "no-cache", "Pragma": "no-cache"
-            }), timeout=25)
+            })
+            # Validators belong only to the original URL, never a redirect target.
+            for key, value in (headers or {}).items():
+                request.add_unredirected_header(key, value)
+            return OPENER.open(request, timeout=25)
         except HTTPError as e:
             delay = retry_delay(e, attempt)
             if attempt == 2 or delay is None:
@@ -123,6 +132,13 @@ def unique_object(pairs):
             raise ValueError("duplicate JSON key: " + key)
         result[key] = value
     return result
+
+RELEASE_CACHE = ReleaseCache(BASE / ".audit-cache", lambda url, headers: fetch(url, headers=headers), unique_object, MAX_JSON)
+
+
+def release_url(project, per_page=10):
+    return "https://api.github.com/repos/" + project + "/releases?per_page=" + str(per_page)
+
 
 def read_json(url):
     with fetch(url) as r:
@@ -478,7 +494,7 @@ def github_project(url):
 def release_observations(project):
     """Recent official-project releases are discovery evidence, not an IPK identity check."""
     try:
-        data, _ = read_json("https://api.github.com/repos/" + project + "/releases?per_page=10")
+        data, evidence = RELEASE_CACHE.read(release_url(project))
         if not isinstance(data, list):
             raise ValueError("invalid releases response")
         releases = []
@@ -490,9 +506,11 @@ def release_observations(project):
                       for a in release.get("assets", [])
                       if str(a.get("name", "")).lower().endswith(".ipk")]
             releases.append({"tag": release.get("tag_name"), "prerelease": bool(release.get("prerelease")), "assets": assets})
-        return {"status": "recent_releases_read", "releases": releases}
+        return {"status": "recent_releases_read", "releases": releases, "http_evidence": evidence}
+    except ReleaseQuotaDeferred as exc:
+        return {"status": "release_quota_deferred", "error": str(exc)}
     except Exception as exc:
-        return {"status": "release_query_failed", "error": str(exc)}
+        return {"status": "release_rate_limited" if rate_limited(exc) else "release_query_failed", "error": str(exc)}
 
 
 def release_identity(m):
@@ -528,7 +546,7 @@ def upstream_coverage(old, observations, release_lookup=release_observations):
     projects = {release_identity(p["manifest"])[0] for p in old.values()}
     projects.discard(None)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        ordered = sorted(projects)
+        ordered = sorted(projects, key=lambda project: RELEASE_CACHE.priority(release_url(project)))
         releases = dict(zip(ordered, pool.map(release_lookup, ordered)))
     rows = []
     for ident, p in sorted(old.items()):
@@ -550,6 +568,9 @@ def upstream_coverage(old, observations, release_lookup=release_observations):
             "catalog_ids": len(rows), "manifest_confirmed": sum(bool(r["matching_source_versions"]) for r in rows),
             "release_projects": len(projects), "published_assets_matched": sum(r["published_asset_match"] is not None for r in rows),
             "release_projects_read": sum(r["status"] == "recent_releases_read" for r in releases.values()),
+            "release_http_200": sum(r.get("http_evidence", {}).get("http_status") == 200 for r in releases.values()),
+            "release_http_304": sum(r.get("http_evidence", {}).get("http_status") == 304 for r in releases.values()),
+            "release_pending": sorted(p for p, r in releases.items() if r["status"] != "recent_releases_read"),
             "rows": rows, "release_details": releases}
 
 
@@ -635,7 +656,8 @@ def main():
             "status": "MANUAL_REVIEW_REQUIRED", "releases": [], "errors": []}
     for upstream in ("redphx/better-xcloud-webos", "redphx/better-xcloud-tv"):
         try:
-            data, _ = read_json("https://api.github.com/repos/" + upstream + "/releases?per_page=5")
+            data, evidence = RELEASE_CACHE.read(release_url(upstream, 5))
+            xbox.setdefault("http_evidence", {})[upstream] = evidence
             for release in data:
                 if release.get("draft") or release.get("prerelease"):
                     continue

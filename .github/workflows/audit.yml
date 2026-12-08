@@ -6,7 +6,7 @@ on:
   push:
     branches: [main, experimental]
     paths:
-      - 'scripts/audit.py'
+      - 'scripts/**'
       - 'sources.json'
       - 'apps.json'
       - '.github/workflows/audit.yml'
@@ -23,8 +23,15 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Restore public release metadata cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .audit-cache
+          key: mega-release-cache-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            mega-release-cache-v1-${{ github.ref_name }}-
       - name: Validate Python syntax
-        run: python3 -m py_compile scripts/audit.py
+        run: python3 -m py_compile scripts/audit.py scripts/release_cache.py
       - name: Audit upstream packages
         run: python3 -u scripts/audit.py
       - name: Upload reviewed candidates and audit evidence
@@ -34,3 +41,9 @@ jobs:
           path: audit-output/
           if-no-files-found: error
           retention-days: 14
+      - name: Save public release metadata cache
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: .audit-cache
+          key: mega-release-cache-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
