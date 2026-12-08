@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "observed_at": "2026-12-08T11:31:07Z",
+  "audit_sha": "2c3a964fcd25e25a3ff6707058825b115c89d365",
+  "workflow_run_id": 48044037632,
+  "integrity_ci": 48044037391,
+  "regression_tests_passed": 39,
+  "scope": "release metadata revalidation and static IPK evidence; not physical installation or publication authorization",
+  "first": {
+    "attempt": 1,
+    "artifact_id": 16160601862,
+    "artifact_sha256": "e01151ad6dbcc2329b8e076739f2f3707f4e8595ca8b16b03e9e4ff508384794",
+    "projects_read": 50,
+    "http_200": 50,
+    "http_304": 0,
+    "rate_limited": 1,
+    "deferred": 10
+  },
+  "second": {
+    "attempt": 2,
+    "artifact_id": 16161558791,
+    "artifact_sha256": "dd76723342143aa4ba1cd56a40d8afdc7725b89c4f800cafb0277d4f4a60518d",
+    "artifact_bytes": 63659,
+    "cache_restored_bytes": 609284,
+    "cache_restore_key": "mega-release-cache-v1-experimental-48044037632-1",
+    "cache_save_key": "mega-release-cache-v1-experimental-48044037632-2",
+    "projects_read": 54,
+    "http_200": 46,
+    "http_304": 8,
+    "rate_limited": 1,
+    "deferred": 6,
+    "cache_saved": 51,
+    "manifest_confirmed": 70,
+    "catalog_ids": 82,
+    "release_projects": 61,
+    "exact_published_assets": 46
+  },
+  "cumulative_projects_read": 61,
+  "cumulative_is_not_current_full_coverage": true,
+  "confirmed_304_body_sha256": {
+    "atlet99/rezkatv-public": "271cefdf9ef82068072d251146db2d13c9062aead9b5e828f811dfcaa30c2464",
+    "codes-of-santhosh/webos-moviebox": "60088e6703c345e54935c9640e401c2d1c4685a2cc03b9427b76297f8fa70102",
+    "danzig666/webos-rustdesk-client": "98f8fec481880267658cff00f5e0a8e893d82380a591f4d2e536ee619f61b116",
+    "danzig666/youtube-webos-cobalt-adfree": "31a7f85f6b6385bfd81bc3ffa523d0beb4de8e70107bf8056ff35197a5e097a1",
+    "famcellini/turboriviera": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "foxi69/youtube-webos": "3f6707782ecc827097fa2ab53e5010b8e08b28ad3e0fc39d5e906536434b9b5b",
+    "itsrealm12c/itsrealm12c.github.io": "9bb80c4ed1602ea6cfdcdf10504b06f4d2d04b714979941e03e95b4d8541e2ec",
+    "nicholasbly/youtube-webos": "99a8541dc00c726265ae96c6185a0e4d23fbf85caa059eb55378cd59d1ee425b"
+  },
+  "pending_release_ids": [
+    {
+      "id": "com.ocenfin.app",
+      "project": "seluce/ocenfin",
+      "status": "release_quota_deferred"
+    },
+    {
+      "id": "com.seeky91.immichtv",
+      "project": "seeky91/immich-tv-webos",
+      "status": "release_quota_deferred"
+    },
+    {
+      "id": "com.sostk.nativejelly",
+      "project": "sostk/native-jelly",
+      "status": "release_quota_deferred"
+    },
+    {
+      "id": "com.webosflux.xuptertv.fidelity",
+      "project": "schrodinger097c/xupertv-webos-homebrew",
+      "status": "release_rate_limited"
+    },
+    {
+      "id": "io.freemytv",
+      "project": "simbasjungles/free-my-tv",
+      "status": "release_quota_deferred"
+    },
+    {
+      "id": "org.csweb.tv",
+      "project": "sostk/cloudstream-webos-native",
+      "status": "release_quota_deferred"
+    },
+    {
+      "id": "org.sostk.wpebrowser",
+      "project": "sostk/webos-wpe-browser",
+      "status": "release_quota_deferred"
+    }
+  ],
+  "missing_manifests": [
+    "com.cobalt.youtube.adfree",
+    "com.limelight.webos",
+    "com.m12c.telnet",
+    "com.open.hidden.menu",
+    "com.ottplay.app",
+    "lgsmarttv",
+    "org.aniplayer.tv",
+    "org.litefin.app",
+    "org.twitch.altplayer.tv",
+    "webos.energy.saving",
+    "wikipedia.app",
+    "youtube.leanback.v4.webos22"
+  ],
+  "updates_static_only": [
+    {
+      "id": "com.ocenfin.app",
+      "version": "2026.12.7",
+      "bytes": 2908704,
+      "architecture": "all",
+      "sha256": "6d9591633a3b1c40de4273a4116feda22f86591e06d930829ce992c67ab9972e",
+      "url": "https://github.com/seluce/OcenFin/releases/download/2026.12.07/com.ocenfin.app_2026.12.7_all.ipk",
+      "origin": "https://github.com/seluce/OcenFin",
+      "rootRequired": false,
+      "validation": "static_audit_only",
+      "published": false
+    },
+    {
+      "id": "tonalo",
+      "version": "1.11.9",
+      "bytes": 219952,
+      "architecture": "all",
+      "sha256": "8cfe3492e8735b74188324b23e2c88d72ad4563803671a20a24d2b2345bf0280",
+      "url": "https://github.com/Wzkiie/tonalo/releases/download/v1.11.9/tonalo_1.11.9_all.ipk",
+      "origin": "https://github.com/Wzkiie/tonalo",
+      "rootRequired": false,
+      "validation": "static_audit_only",
+      "published": false
+    },
+    {
+      "id": "space.nuvio.webos",
+      "version": "1.5.5",
+      "bytes": 8589848,
+      "architecture": "all",
+      "sha256": "f410f81037b0b3e142d66018b0fef343e47a81bbb2790621acd820c28f9458a6",
+      "url": "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.5.5/NuvioTV-webOS-1.5.5.ipk",
+      "origin": "https://github.com/NuvioMedia/NuvioWeb",
+      "rootRequired": false,
+      "validation": "static_audit_only",
+      "published": false
+    },
+    {
+      "id": "io.github.danzig666.ytnative",
+      "version": "0.2.86",
+      "bytes": 15488378,
+      "architecture": "arm",
+      "sha256": "1b9d0239c35c9d6f0997de1e47d3c5341c368d245cee202fef4ff097477ca94f",
+      "url": "https://github.com/danzig666/ytnative/releases/download/v0.2.86/io.github.danzig666.ytnative_0.2.86_arm.ipk",
+      "origin": "https://github.com/danzig666/ytnative",
+      "rootRequired": false,
+      "validation": "static_audit_only",
+      "published": false
+    }
+  ],
+  "foxtended": {
+    "id": "youtube.leanback.v4",
+    "version": "0.11.1",
+    "status": "no_newer_observed",
+    "release_http_status": 304,
+    "sha256": "2f4f3554be9e037a502d64866d6be73271cf45ab88d030ef04bd7503d19689ba"
+  },
+  "coordinator": {
+    "rerun_acquire": "dfca34d5e3e9c39296e258c8bcf776a264ecb9071002253548dd2baa58960825",
+    "rerun_release": "9c8bbb3e99e78198a11eb9da93f85a383a9eaa3671a386fdc553d69350612c60",
+    "rerun_history_ci": 48050470735,
+    "evidence_acquire": "2472e7e7290b138beef20224d17c81d3270c7a9f503b3bab638abb1ca14555e9",
+    "evidence_epoch": 9
+  }
+}
